@@ -406,8 +406,25 @@
         // Oyun Değişkenleri
         let gameState = "START"; // START, PLAYING, PAUSED, GAMEOVER
         let score = 0;
-        let bestScore = parseInt(localStorage.getItem("astronova_best") || "0", 10);
-        bestEl.textContent = bestScore;
+        function loadBestScore() {
+            try {
+                const value = Number.parseInt(localStorage.getItem("astronova_best") || "0", 10);
+                return Number.isSafeInteger(value) && value >= 0 ? value : 0;
+            } catch {
+                return 0;
+            }
+        }
+
+        function saveBestScore(value) {
+            try {
+                localStorage.setItem("astronova_best", String(value));
+            } catch {
+                // The game remains playable when browser storage is unavailable.
+            }
+        }
+
+        let bestScore = loadBestScore();
+        bestEl.textContent = String(bestScore);
 
         let wave = 1;
         let waveKills = 0;
@@ -552,7 +569,7 @@
             if (score > bestScore) {
                 bestScore = score;
                 bestEl.textContent = bestScore;
-                localStorage.setItem("astronova_best", bestScore);
+                saveBestScore(bestScore);
             }
         }
 
